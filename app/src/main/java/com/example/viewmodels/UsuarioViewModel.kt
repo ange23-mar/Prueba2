@@ -2,10 +2,8 @@ package com.example.viewmodels
 
 import android.app.Application
 import android.database.sqlite.SQLiteConstraintException
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.Retrofit.RetrofitClient
 import com.example.repository.data.AppDatabase
 import com.example.repository.data.UsuarioRepository
 import com.example.repository.models.RangoEtario
@@ -69,8 +67,7 @@ class UsuarioViewModel(application: Application) : AndroidViewModel(application)
                     rangoEtario = rangoEtario
                 )
                 withContext(Dispatchers.IO) {
-                    repository.crear(nuevo) // 1) guarda local en Room (como antes)
-                    enviarAlServidor(nuevo) // 2) lo envía también a la API en Render
+                    repository.registrar(nuevo) // API en Render + copia local en Room
                 }
                 _message.value = null
                 onSuccess(emailLimpio)
@@ -79,20 +76,6 @@ class UsuarioViewModel(application: Application) : AndroidViewModel(application)
             } finally {
                 _guardando.value = false
             }
-        }
-    }
-
-    /** Si el servidor falla o no hay internet, el usuario igual queda guardado en el teléfono. */
-    private suspend fun enviarAlServidor(usuario: Usuario) {
-        try {
-            val respuesta = RetrofitClient.instance.registrarUsuario(usuario)
-            if (respuesta.isSuccessful) {
-                Log.d("API", "Usuario registrado en el servidor: ${usuario.email}")
-            } else {
-                Log.e("API", "registro: ${respuesta.code()} ${respuesta.errorBody()?.string()}")
-            }
-        } catch (e: Exception) {
-            Log.e("API", "sin conexión: ${e.message}")
         }
     }
 }

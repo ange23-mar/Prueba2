@@ -21,6 +21,12 @@ interface UsuarioDao {
     @Query("SELECT * FROM usuarios WHERE id = :id")
     suspend fun getById(id: Int): Usuario?
 
+    @Query("SELECT * FROM usuarios WHERE email = :email LIMIT 1")
+    suspend fun getByEmail(email: String): Usuario?
+
+    @Query("DELETE FROM usuarios WHERE id = :id")
+    suspend fun deleteById(id: Int)
+
     // CREATE (ABORT: el email es único)
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(usuario: Usuario): Long

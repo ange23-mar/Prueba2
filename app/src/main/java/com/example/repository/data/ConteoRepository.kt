@@ -1,6 +1,9 @@
 package com.example.repository.data
 
+import android.util.Log
 import androidx.room.withTransaction
+import com.example.Retrofit.MovimientoRemoto
+import com.example.Retrofit.RetrofitClient
 import com.example.repository.models.Acceso
 import com.example.repository.models.MovimientoCliente
 import com.example.repository.models.RangoEtario
@@ -71,7 +74,8 @@ class ConteoRepository(private val db: AppDatabase) {
         usuarioId: Int,
         accesoId: Int,
         tipo: TipoMovimiento,
-        motivo: TipoFlujo
+        motivo: TipoFlujo,
+        ahora: Long = System.currentTimeMillis()
     ): String? = db.withTransaction {
         val usuario = usuarioDao.getById(usuarioId)
             ?: return@withTransaction "Usuario no encontrado"
@@ -87,7 +91,6 @@ class ConteoRepository(private val db: AppDatabase) {
             return@withTransaction "No tienes un ingreso registrado. Marca tu ingreso primero."
         }
 
-        val ahora = System.currentTimeMillis()
         movimientoDao.insert(
             MovimientoCliente(
                 usuarioId = usuarioId,
@@ -114,6 +117,55 @@ class ConteoRepository(private val db: AppDatabase) {
             )
         }
         null
+    }
+
+    /**
+     * Envía el movimiento a Render (POST /api/movimientos). Un INGRESO además queda visible en
+     * /api/flujos porque el servidor crea ese registro. Si falla, el movimiento sigue guardado en Room.
+     */
+    suspend fun enviarMovimientoAlServidor(
+        usuarioId: Int,
+        accesoId: Int,
+        tipo: TipoMovimiento,
+        motivo: TipoFlujo,
+        fechaHora: Long
+    ) {
+        try {
+            val respuesta = RetrofitClient.instance.crearMovimiento(
+                MovimientoRemoto(
+                    usuarioId = usuarioId,
+                    accesoId = accesoId,
+                    tipoMovimiento = tipo,
+                    motivo = motivo,
+                    fechaHora = fechaHora
+                )
+            )
+            if (respuesta.isSuccessful) {
+                Log.d("API_MOVIMIENTOS", "${tipo.name} guardado en Render: ${respuesta.body()}")
+            } else {
+                Log.e("API_MOVIMIENTOS", "Error Render (${respuesta.code()}): ${respuesta.errorBody()?.string()}")
+            }
+        } catch (e: Exception) {
+            Log.e("API_MOVIMIENTOS", "Error de red al enviar movimiento: ${e.message}")
+        }
+    }
+
+    /** Trae los accesos del servidor (GET /api/accesos) y los copia a Room sin borrar nada. */
+    suspend fun sincronizarAccesos() {
+        try {
+            val respuesta = RetrofitClient.instance.listarAccesos()
+            val lista = respuesta.body()
+            if (respuesta.isSuccessful && lista != null) {
+                lista.forEach { acceso ->
+                    if (accesoDao.insertarSiNoExiste(acceso) == -1L) accesoDao.updateAcceso(acceso)
+                }
+                Log.d("API_ACCESOS", "Accesos sincronizados: ${lista.size}")
+            } else {
+                Log.e("API_ACCESOS", "Error Render (${respuesta.code()})")
+            }
+        } catch (e: Exception) {
+            Log.e("API_ACCESOS", "Sin conexión, se usan los accesos locales: ${e.message}")
+        }
     }
 
     /** Reemplaza los datos FICTICIOS por otros de los últimos 30 días (conserva los de clientes). */

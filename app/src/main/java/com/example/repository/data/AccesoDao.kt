@@ -29,6 +29,11 @@ interface AccesoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAcceso(acceso: Acceso): Long
 
+    // Sincronización con la API: inserta solo si el id no existe (REPLACE borraría y, por CASCADE,
+    // también los registros del acceso). Devuelve -1 si ya existía.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertarSiNoExiste(acceso: Acceso): Long
+
     // UPDATE
     @Update
     suspend fun updateAcceso(acceso: Acceso)

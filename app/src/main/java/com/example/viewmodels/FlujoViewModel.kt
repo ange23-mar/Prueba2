@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.Retrofit.RegistroFlujoRemoto
 import com.example.Retrofit.RetrofitClient
 import com.example.repository.data.AppDatabase
 import com.example.repository.data.ConteoRepository
@@ -44,15 +45,14 @@ class FlujoViewModel(application: Application) : AndroidViewModel(application) {
 
             // 2. Envía el registro al servidor Spring Boot en Render
             try {
-                val flujoRemoto = RegistroFlujo(
-                    id = 0,
+                val flujoRemoto = RegistroFlujoRemoto(
                     accesoId = accesoId,
-                    usuarioId = null, // lo registra el personal, no un cliente
+                    fechaHora = System.currentTimeMillis(),
                     tipoFlujo = tipo,
                     rangoEtario = rango,
                     cantidad = cantidad,
                     fotoUri = null,   // la ruta de la foto es del teléfono, no sirve en el servidor
-                    fechaHora = System.currentTimeMillis()
+                    usuarioId = null  // lo registra el personal, no un cliente
                 )
                 val respuesta = RetrofitClient.instance.crearFlujo(flujoRemoto)
                 if (respuesta.isSuccessful) {

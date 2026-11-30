@@ -2,7 +2,6 @@ package com.example.Retrofit
 
 import com.example.repository.models.Acceso
 import com.example.repository.models.RegistroFlujo
-import com.example.repository.models.Usuario
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -14,27 +13,24 @@ import retrofit2.http.Query
 
 interface ApiService {
 
-        //  USUARIOS https://vscproyectoprueba3.onrender.com/api/usuarios
-// ==================== USUARIOS (/api/usuarios) ====================
+        // ==================== USUARIOS https://vscproyectoprueba3.onrender.com/api/usuarios ====================
 
-        // GET: Listar todos los usuarios
         @GET("api/usuarios")
-        suspend fun listarUsuarios(): Response<List<Usuario>>
+        suspend fun listarUsuarios(): Response<List<UsuarioRemoto>>
 
-        // GET: Obtener un usuario por su ID numérico
         @GET("api/usuarios/{id}")
-        suspend fun obtenerUsuario(@Path("id") id: Int): Response<Usuario>
+        suspend fun obtenerUsuario(@Path("id") id: Int): Response<UsuarioRemoto>
 
-        // POST: Registrar usuario nuevo
+        // POST: Registrar usuario nuevo (201 = creado, 409 = el email ya existe)
         @POST("api/usuarios/registro")
-        suspend fun registrarUsuario(@Body usuario: Usuario): Response<Usuario>
+        suspend fun registrarUsuario(@Body usuario: RegistroUsuarioRemoto): Response<UsuarioRemoto>
 
-        // POST: Iniciar sesión
+        // POST: Iniciar sesión (401 = credenciales inválidas)
         @POST("api/usuarios/login")
-        suspend fun login(@Body usuario: Usuario): Response<Usuario>
+        suspend fun login(@Body credenciales: LoginRemoto): Response<UsuarioRemoto>
 
 
-        // =ACCESOS https://vscproyectoprueba3.onrender.com/api/accesos ======
+        // ==================== ACCESOS https://vscproyectoprueba3.onrender.com/api/accesos ====================
 
         @GET("api/accesos")
         suspend fun listarAccesos(): Response<List<Acceso>>
@@ -55,14 +51,27 @@ interface ApiService {
         suspend fun eliminarAcceso(@Path("id") id: Int): Response<Unit>
 
 
-        // REGISTRO DE FLUJO https://vscproyectoprueba3.onrender.com/api/flujos ==================
+        // ==================== FLUJOS https://vscproyectoprueba3.onrender.com/api/flujos ====================
 
         @GET("api/flujos")
         suspend fun listarFlujos(@Query("desde") desde: Long = 0): Response<List<RegistroFlujo>>
 
         @POST("api/flujos")
-        suspend fun crearFlujo(@Body flujo: RegistroFlujo): Response<RegistroFlujo>
+        suspend fun crearFlujo(@Body flujo: RegistroFlujoRemoto): Response<RegistroFlujo>
 
         @DELETE("api/flujos/{id}")
         suspend fun eliminarFlujo(@Path("id") id: Long): Response<Unit>
+
+
+        // ==================== MOVIMIENTOS (ingreso / salida) https://vscproyectoprueba3.onrender.com/api/movimientos ====================
+
+        // Un INGRESO además crea solo un registro en /api/flujos (lo hace el servidor).
+        @POST("api/movimientos")
+        suspend fun crearMovimiento(@Body movimiento: MovimientoRemoto): Response<MovimientoRemoto>
+
+        @GET("api/movimientos")
+        suspend fun listarMovimientos(
+                @Query("desde") desde: Long = 0,
+                @Query("usuarioId") usuarioId: Int? = null
+        ): Response<List<MovimientoRemoto>>
 }

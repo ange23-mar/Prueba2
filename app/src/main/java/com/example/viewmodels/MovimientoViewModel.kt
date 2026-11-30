@@ -68,8 +68,15 @@ class MovimientoViewModel(application: Application) : AndroidViewModel(applicati
 
         viewModelScope.launch {
             procesando.value = true
+            val ahora = System.currentTimeMillis()
             val error = withContext(Dispatchers.IO) {
-                repository.registrarMovimiento(id, accesoId, tipo, motivo)
+                repository.registrarMovimiento(id, accesoId, tipo, motivo, ahora)
+            }
+            if (error == null) {
+                // Se envía a Render aparte: así la pantalla no espera si el servidor está despertando
+                viewModelScope.launch(Dispatchers.IO) {
+                    repository.enviarMovimientoAlServidor(id, accesoId, tipo, motivo, ahora)
+                }
             }
             aviso.value = if (error != null) Aviso(error, true)
             else Aviso("${tipo.etiqueta} registrado · ${motivo.etiqueta}", false)
