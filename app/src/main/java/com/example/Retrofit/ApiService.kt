@@ -1,54 +1,60 @@
-
 package com.example.Retrofit
 
-import com.example.Retrofit.Usuarios
+import com.example.repository.models.Acceso
+import com.example.repository.models.RegistroFlujo
+import com.example.repository.models.Usuario
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
-import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
-//interface Es un contrato que indica qué métodos debe implementar una clase
-// sin definir cómo funcionan por dentro
-//funcion : Es un bloque de código reutilizable con un nombre que realiza una tarea específica,
-// puede recibir datos de entrada (parámetros) y devolver un resultado
-// suspend es la base de las corrutinas en Kotlin y sirve para ejecutar operaciones lentas
-//// suspend fun Esta función puede pausarse mientras espera la respuesta del servidor
-// interface: Es un contrato que indica qué métodos debe implementar una clase
-// sin definir cómo funcionan por dentro.
-// suspend fun: Esta función puede pausarse mientras espera la respuesta del servidor.
+import retrofit2.http.Query
+
 interface ApiService {
 
-        // GET: Obtener todos los usuarios (lista)
-        @GET("users")
-        suspend fun obtenerUsuarios(): Response<List<Usuarios>>
+        // ==================== USUARIOS (/api/usuarios) ====================
 
-        // GET: Obtener un usuario específico por su identificador
-        @GET("users/{user}")
-        suspend fun obtenerUsuario(@Path("user") user: String): Response<Usuarios>
+        @POST("api/usuarios/registro")
+        suspend fun registrarUsuario(@Body usuario: Usuario): Response<Usuario>
 
-        // POST: Crear o registrar un nuevo usuario enviando sus datos en el cuerpo (Body)
-        @POST("users")
-        suspend fun crearUsuario(@Body usuario: Usuarios): Response<Usuarios>
+        @POST("api/usuarios/login")
+        suspend fun login(@Body usuario: Usuario): Response<Usuario>
 
-        // PUT: Actualizar todos los datos de un usuario existente
-        @PUT("users/{user}")
-        suspend fun actualizarUsuario(
-                @Path("user") user: String,
-                @Body usuario: Usuarios
-        ): Response<Usuarios>
+        @GET("api/usuarios/{id}")
+        suspend fun obtenerUsuario(@Path("id") id: Int): Response<Usuario>
 
-        // PATCH: Actualizar solo algunos campos de un usuario existente
-        @PATCH("users/{user}")
-        suspend fun actualizarUsuarioParcial(
-                @Path("user") user: String,
-                @Body usuario: Usuarios
-        ): Response<Usuarios>
 
-        // DELETE: Eliminar un usuario existente (Response<Unit> porque no devuelve cuerpo)
-        @DELETE("users/{user}")
-        suspend fun eliminarUsuario(@Path("user") user: String): Response<Unit>
+        // ==================== ACCESOS (/api/accesos) ====================
+
+        @GET("api/accesos")
+        suspend fun listarAccesos(): Response<List<Acceso>>
+
+        @GET("api/accesos/{id}")
+        suspend fun obtenerAcceso(@Path("id") id: Int): Response<Acceso>
+
+        @POST("api/accesos")
+        suspend fun crearAcceso(@Body acceso: Acceso): Response<Acceso>
+
+        @PUT("api/accesos/{id}")
+        suspend fun actualizarAcceso(
+                @Path("id") id: Int,
+                @Body acceso: Acceso
+        ): Response<Acceso>
+
+        @DELETE("api/accesos/{id}")
+        suspend fun eliminarAcceso(@Path("id") id: Int): Response<Unit>
+
+
+        // ==================== REGISTRO DE FLUJO (/api/flujos) ====================
+
+        @GET("api/flujos")
+        suspend fun listarFlujos(@Query("desde") desde: Long = 0): Response<List<RegistroFlujo>>
+
+        @POST("api/flujos")
+        suspend fun crearFlujo(@Body flujo: RegistroFlujo): Response<RegistroFlujo>
+
+        @DELETE("api/flujos/{id}")
+        suspend fun eliminarFlujo(@Path("id") id: Long): Response<Unit>
 }
-
