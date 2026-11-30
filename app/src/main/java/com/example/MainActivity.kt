@@ -1,6 +1,7 @@
 package com.example
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -34,13 +35,25 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             try {
-                val respuesta = RetrofitClient.instance.obtenerUsuario("Usuarios")
-                if (respuesta.isSuccessful) {
-                    val usuario = respuesta.body()
-                    // Usa los datos del usuario aquí
+                // 1. Traer TODOS los usuarios (GET /api/usuarios)
+                val respuestaLista = RetrofitClient.instance.listarUsuarios()
+                if (respuestaLista.isSuccessful) {
+                    val listaUsuarios = respuestaLista.body()
+                    Log.d("API_TEST", "Lista de usuarios: $listaUsuarios")
+                } else {
+                    Log.e("API_TEST", "Error al listar usuarios: ${respuestaLista.code()}")
+                }
+
+                // 2. Traer UN usuario por su ID numérico (GET /api/usuarios/1)
+                val respuestaUno = RetrofitClient.instance.obtenerUsuario(1)
+                if (respuestaUno.isSuccessful) {
+                    val usuario = respuestaUno.body()
+                    Log.d("API_TEST", "Usuario 1: $usuario")
+                } else {
+                    Log.e("API_TEST", "Usuario 1 no encontrado: ${respuestaUno.code()}")
                 }
             } catch (e: Exception) {
-                // Manejo de errores de red
+                Log.e("API_TEST", "Error de red: ${e.message}")
             }
         }
 
