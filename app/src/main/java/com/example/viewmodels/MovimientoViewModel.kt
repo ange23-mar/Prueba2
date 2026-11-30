@@ -41,7 +41,11 @@ data class MovimientoUiState(
 class MovimientoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = ConteoRepository(AppDatabase.getDatabase(application))
-
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.sincronizarAccesos()
+        }
+    }
     private val usuarioId = MutableStateFlow<Int?>(null)
     private val procesando = MutableStateFlow(false)
     private val aviso = MutableStateFlow<Aviso?>(null)

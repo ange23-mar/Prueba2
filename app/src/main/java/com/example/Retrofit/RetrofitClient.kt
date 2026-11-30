@@ -6,7 +6,13 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    // Pega aquí tu URL exacta de Render (siempre con https:// y terminada en /)
+
+   // https://vscproyectoprueba3.onrender.com/api/usuarios
+    //https://vscproyectoprueba3.onrender.com/api/movimientos
+    //https://vscproyectoprueba3.onrender.com/api/accesos
+    //https://vscproyectoprueba3.onrender.com/api/flujos
+    //https://vscproyectoprueba3.onrender.com/api/accesos/1
+    // URL exacta de Render
     private const val BASE_URL = "https://vscproyectoprueba3.onrender.com/"
 
     private val okHttpClient = OkHttpClient.Builder()

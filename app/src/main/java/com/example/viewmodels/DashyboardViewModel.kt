@@ -113,9 +113,11 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     // Al abrir el Dashboard por primera vez se generan los datos ficticios automáticamente
     init {
-        viewModelScope.launch(Dispatchers.IO) { repository.cargarSiEstaVacio() }
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.sincronizarAccesos()
+            repository.cargarSiEstaVacio()
+        }
     }
-
     fun cambiarPeriodo(nuevo: Periodo) {
         periodo.value = nuevo
     }
