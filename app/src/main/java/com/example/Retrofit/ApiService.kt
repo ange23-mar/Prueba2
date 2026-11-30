@@ -14,19 +14,27 @@ import retrofit2.http.Query
 
 interface ApiService {
 
-        // ==================== USUARIOS (/api/usuarios) ====================
+        //  USUARIOS https://vscproyectoprueba3.onrender.com/api/usuarios
+// ==================== USUARIOS (/api/usuarios) ====================
 
-        @POST("api/usuarios/registro")
-        suspend fun registrarUsuario(@Body usuario: Usuario): Response<Usuario>
+        // GET: Listar todos los usuarios
+        @GET("api/usuarios")
+        suspend fun listarUsuarios(): Response<List<Usuario>>
 
-        @POST("api/usuarios/login")
-        suspend fun login(@Body usuario: Usuario): Response<Usuario>
-
+        // GET: Obtener un usuario por su ID numérico
         @GET("api/usuarios/{id}")
         suspend fun obtenerUsuario(@Path("id") id: Int): Response<Usuario>
 
+        // POST: Registrar usuario nuevo
+        @POST("api/usuarios/registro")
+        suspend fun registrarUsuario(@Body usuario: Usuario): Response<Usuario>
 
-        // ==================== ACCESOS (/api/accesos) ====================
+        // POST: Iniciar sesión
+        @POST("api/usuarios/login")
+        suspend fun login(@Body usuario: Usuario): Response<Usuario>
+
+
+        // =ACCESOS https://vscproyectoprueba3.onrender.com/api/accesos ======
 
         @GET("api/accesos")
         suspend fun listarAccesos(): Response<List<Acceso>>
@@ -47,7 +55,7 @@ interface ApiService {
         suspend fun eliminarAcceso(@Path("id") id: Int): Response<Unit>
 
 
-        // ==================== REGISTRO DE FLUJO (/api/flujos) ====================
+        // REGISTRO DE FLUJO https://vscproyectoprueba3.onrender.com/api/flujos ==================
 
         @GET("api/flujos")
         suspend fun listarFlujos(@Query("desde") desde: Long = 0): Response<List<RegistroFlujo>>
