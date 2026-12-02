@@ -39,6 +39,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Pruebas unitarias locales (JVM + Robolectric)
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true // Robolectric necesita los recursos/manifest
+            isReturnDefaultValues = true     // android.util.Log, etc. no lanzan "Method not mocked"
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -88,6 +96,11 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)  // runTest, Dispatchers.setMain
+    testImplementation(libs.mockk)                    // mocks de repositorios, Retrofit y AppDatabase
+    testImplementation(libs.robolectric)              // Android (Context, SQLite) en la JVM
+    testImplementation(libs.androidx.test.core.ktx)   // ApplicationProvider
+    testImplementation(libs.androidx.room.testing)    // Room en memoria para probar DAOs/repositorios
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
