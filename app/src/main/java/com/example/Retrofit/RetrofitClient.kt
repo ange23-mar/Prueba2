@@ -12,7 +12,11 @@ object RetrofitClient {
     //https://vscproyectoprueba3.onrender.com/api/accesos
     //https://vscproyectoprueba3.onrender.com/api/flujos
     //https://vscproyectoprueba3.onrender.com/api/accesos/1
-    // URL exacta de Render
+    // URL exacta de Render conexion con backend
+    //retrofit app que consume microservicios
+    //libreria de codigo abierto que sirve para conectarse con una api(backend)
+    //conecta la peticion http y transforma la respuesta en json o xml
+    // y lo transforma a un objeto kotlin
     private const val BASE_URL = "https://vscproyectoprueba3.onrender.com/"
 
     private val okHttpClient = OkHttpClient.Builder()
